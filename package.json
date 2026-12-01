@@ -1,1 +1,12 @@
-
+{
+  "name": "licitadoc-pb",
+  "version": "1.0.0",
+  "description": "Gestão de Atas de Registro de Preços e Conformidade Documental",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  }
+}
