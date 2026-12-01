@@ -1,0 +1,69 @@
+name: Pipeline CI/CD - LicitaDoc
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-e-testes:
+    name: Build, Verificação e Testes Unitários
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verificar integridade dos arquivos estáticos
+        run: |
+          test -f index.html
+          test -f css/style.css
+          test -f js/app.js
+          echo "Arquivos principais da interface verificados com sucesso."
+
+      - name: Instalar dependências (se houver)
+        run: npm install --no-audit --no-fund || true
+
+      - name: Executar testes automatizados de domínio e segurança
+        run: npm test
+
+      - name: Preparar artefato de publicação (dist)
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+          cp -r css dist/
+          cp -r js dist/
+
+      - name: Upload do artefato para o GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy Automático (GitHub Pages)
+    needs: build-e-testes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publicar versão validada no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
