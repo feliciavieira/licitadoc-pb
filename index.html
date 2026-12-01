@@ -1,1 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0b0e" />
+  <title>LicitaDoc • Portal de Inteligência de Licitações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
 
+  <!-- TELA DE ACESSO (LOGIN + CADASTRO + 2FA) -->
+  <div id="tela-login" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header brand-logo">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>
+        </div>
+        <div>
+          <h1>Licita<span class="accent">Doc</span></h1>
+          <span>Portal de Inteligência de Licitações</span>
+        </div>
+      </div>
+
+      <div id="auth-tabs-bar" class="auth-tabs">
+        <button id="tab-entrar" class="auth-tab active" onclick="alternarAuthTab('entrar')">Entrar no Portal</button>
+        <button id="tab-cadastrar" class="auth-tab" onclick="alternarAuthTab('cadastrar')">Criar Conta Empresa</button>
+      </div>
+
+      <!-- FORMULÁRIO DE LOGIN -->
+      <div id="form-login">
+        <div class="form-group">
+          <label for="login-email">E-mail corporativo</label>
+          <input type="email" id="login-email" placeholder="gestor@suaempresa.com.br" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-senha">Senha de acesso</label>
+          <input type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button class="btn-primary-yellow" onclick="realizarLogin()">Acessar painel executivo</button>
+
+        <div class="demo-hint">
+          <div>
+            <strong class="accent">Conta demo pronta</strong><br/>
+            jefferson@horizonte.com.br • 123456
+          </div>
+          <button type="button" onclick="preencherDemo()">Preencher</button>
+        </div>
+      </div>
+
+      <!-- FORMULÁRIO DE CADASTRO DA EMPRESA -->
+      <div id="form-cadastro" class="hidden">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="cad-razao">Razão social / nome da empresa *</label>
+            <input type="text" id="cad-razao" placeholder="Ex: Construtora Horizonte Ltda" autocomplete="organization" />
+          </div>
+          <div class="form-group">
+            <label for="cad-cnpj">CNPJ *</label>
+            <input type="text" id="cad-cnpj" placeholder="00.000.000/0001-00" maxlength="18" inputmode="numeric" oninput="mascaraCNPJ(this)" />
+          </div>
+          <div class="form-group">
+            <label for="cad-ie">Inscrição estadual *</label>
+            <input type="text" id="cad-ie" placeholder="Ex: 123.456.789.000 ou Isento" />
+          </div>
+          <div class="form-group">
+            <label for="cad-email">E-mail corporativo *</label>
+            <input type="email" id="cad-email" placeholder="licitacao@empresa.com.br" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="cad-telefone">Telefone / WhatsApp *</label>
+            <input type="tel" id="cad-telefone" placeholder="(21) 99999-0000" autocomplete="tel" />
+          </div>
+          <div class="form-group">
+            <label for="cad-site">Site da empresa</label>
+            <input type="url" id="cad-site" placeholder="https://www.empresa.com.br" autocomplete="url" />
+          </div>
+          <div class="form-group">
+            <label for="cad-senha">Criar senha *</label>
+            <input type="password" id="cad-senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+          </div>
+        </div>
+        <button class="btn-primary-yellow" onclick="iniciarCadastro2FA()">Continuar para verificação de e-mail</button>
+      </div>
+
+      <!-- VERIFICAÇÃO EM 2 FATORES (2FA) -->
+      <div id="form-2fa" class="hidden twofa-box">
+        <h3 class="twofa-title">Verificação em 2 etapas</h3>
+        <p class="twofa-text">
+          Enviamos um código de segurança de 6 dígitos para o e-mail<br/>
+          <strong id="twofa-email-destino"></strong>
+        </p>
+
+        <div class="twofa-sim-banner">
+          Código enviado para seu e-mail: <strong id="twofa-codigo-gerado" class="twofa-code"></strong>
+        </div>
+
+        <input type="text" id="twofa-input-codigo" class="twofa-input" maxlength="6" placeholder="000000" inputmode="numeric" autocomplete="one-time-code" aria-label="Código de 6 dígitos" />
+        <button class="btn-primary-yellow" onclick="confirmar2FA()">Validar código e ativar conta</button>
+        <button type="button" class="link-back" onclick="voltarCadastro()">&larr; Voltar e corrigir dados</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICATIVO PRINCIPAL -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-logo">
+          <div class="brand-mark sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>
+          </div>
+          <h1 class="topbar-title">Licita<span>Doc</span></h1>
+        </div>
+        <div class="company-pill" id="header-empresa">Empresa</div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button id="nav-dash" class="active" onclick="mudarAba('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard
+        </button>
+        <button id="nav-docs" onclick="mudarAba('documentos')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          Certidões
+        </button>
+        <button id="nav-atas" onclick="mudarAba('atas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>
+          Atas e Empenhos
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-toggle-tema" class="btn-theme" onclick="alternarTema()">Modo Escuro</button>
+        <button class="btn-logout" onclick="sair()">Encerrar sessão</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- ABA 1: DASHBOARD EXECUTIVO -->
+      <div id="aba-dashboard">
+        <div class="grid-3">
+          <div class="kpi-card">
+            <div class="kpi-title">Semáforo documental da empresa</div>
+            <div id="kpi-semaforo" class="kpi-val">-</div>
+          </div>
+          <div class="kpi-card dark-highlight">
+            <div class="kpi-title">Total contratado ativo</div>
+            <div id="kpi-contratado" class="kpi-val">R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Saldo disponível a faturar</div>
+            <div id="kpi-saldo" class="kpi-val">R$ 0,00</div>
+          </div>
+        </div>
+
+        <!-- CENTRAL DE CERTIDÕES -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Certidões que pedem atenção</h3>
+              <div class="card-subtitle">Vencidas ou vencendo em até 15 dias</div>
+            </div>
+            <button class="btn-dark btn-sm" onclick="mudarAba('documentos')">+ Gerenciar certidões</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Certidão / Documento</th><th>Data de expiração</th><th>Situação</th><th>Ação rápida</th></tr>
+              </thead>
+              <tbody id="lista-alertas-certidoes"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TOP 6 ATAS / CONTRATOS COM MAIS PEDIDOS -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Atas e contratos com mais pedidos</h3>
+              <div class="card-subtitle">As 6 atas com maior volume de empenhos solicitados</div>
+            </div>
+            <button class="btn-amber btn-sm" onclick="mudarAba('atas')">+ Nova ata / ver todas</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Ata / Contrato</th><th>Órgão contratante</th><th>Empenhos pedidos</th><th>Consumo</th><th>Saldo disponível</th><th>Ação</th></tr>
+              </thead>
+              <tbody id="lista-top-atas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: DOCUMENTOS E CERTIDÕES -->
+      <div id="aba-documentos" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Cadastrar nova certidão</h3>
+          </div>
+          <div class="inline-form form-row">
+            <label class="field span-2">
+              <span>Nome da certidão</span>
+              <input type="text" id="doc-nome" placeholder="Ex: CRF FGTS, CND Federal" />
+            </label>
+            <label class="field">
+              <span>Data de emissão</span>
+              <input type="date" id="doc-emissao" />
+            </label>
+            <label class="field">
+              <span>Data de expiração</span>
+              <input type="date" id="doc-expiracao" />
+            </label>
+            <label class="checkbox-pill"><input type="checkbox" id="doc-renovavel" checked /> Renovável</label>
+            <button class="btn-amber" onclick="cadastrarDocumento()">Salvar certidão</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Certidões monitoradas</h3>
+            <div class="filters" id="filtros-docs">
+              <button class="btn-outline active-filter" onclick="setFiltroDoc('TODOS', this)">Todos</button>
+              <button class="btn-outline" onclick="setFiltroDoc('VENCIDOS', this)">Vencidos</button>
+              <button class="btn-outline" onclick="setFiltroDoc('EM_ATENCAO', this)">Em atenção</button>
+              <button class="btn-outline" onclick="setFiltroDoc('REGULARES', this)">Regulares</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Documento</th><th>Emissão</th><th>Expiração</th><th>Status</th><th>Prazo restante</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="tabela-docs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: ATAS E EMPENHOS -->
+      <div id="aba-atas" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Cadastrar ata de registro de preços / contrato</h3>
+          </div>
+          <div class="inline-form form-row">
+            <label class="field">
+              <span>Nº do processo / ata</span>
+              <input type="text" id="ata-num" placeholder="Ex: PE 12/2026" />
+            </label>
+            <label class="field">
+              <span>Órgão público</span>
+              <input type="text" id="ata-orgao" placeholder="Ex: Prefeitura de Niterói" />
+            </label>
+            <label class="field span-2">
+              <span>Objeto resumido</span>
+              <input type="text" id="ata-objeto" placeholder="Ex: Fornecimento de material de escritório" />
+            </label>
+            <label class="field">
+              <span>Valor global (R$)</span>
+              <input type="number" id="ata-valor" placeholder="0,00" step="0.01" />
+            </label>
+            <label class="field">
+              <span>Início da vigência</span>
+              <input type="date" id="ata-inicio" />
+            </label>
+            <label class="field">
+              <span>Fim da vigência</span>
+              <input type="date" id="ata-fim" />
+            </label>
+            <label class="checkbox-pill"><input type="checkbox" id="ata-renovavel" checked /> Prorrogável</label>
+            <button class="btn-amber" onclick="cadastrarAta()">Salvar ata</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Carteira de atas e contratos</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Ata / Órgão</th><th>Empenhos pedidos</th><th>Vigência</th><th>Consumo</th><th>Saldo restante</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="tabela-atas"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DETALHE DA ATA SELECIONADA -->
+        <div id="detalhe-ata" class="card detail-panel hidden">
+          <div class="card-header">
+            <h3 id="detalhe-titulo">Pedidos da ata</h3>
+            <span id="detalhe-resumo" class="badge badge-lg ATENCAO"></span>
+          </div>
+
+          <div class="detail-subbox detail-form">
+            <p class="detail-title">Novo empenho</p>
+            <div class="inline-form form-row">
+              <label class="field">
+                <span>Nº do empenho</span>
+                <input type="text" id="emp-num" placeholder="Ex: 2026NE045" />
+              </label>
+              <label class="field">
+                <span>Data</span>
+                <input type="date" id="emp-data" />
+              </label>
+              <label class="field">
+                <span>Valor do pedido (R$)</span>
+                <input type="number" id="emp-valor" placeholder="0,00" step="0.01" />
+              </label>
+              <button class="btn-dark" onclick="lancarEmpenho()">Registrar empenho</button>
+            </div>
+          </div>
+
+          <div class="table-wrap detail-subbox flush">
+            <table>
+              <thead>
+                <tr><th>Nº empenho</th><th>Data</th><th>Valor</th><th>Status (alteração rápida)</th></tr>
+              </thead>
+              <tbody id="tabela-empenhos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
